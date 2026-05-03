@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>D-Day Widget</title>
+<style>
+  body {
+    margin: 0;
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .container {
+    position: relative;
+    width: 320px;
+    height: 300px;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    text-align: center;
+  }
+
+  .title {
+    font-size: 16px;
+    color: #888;
+  }
+
+  .dday {
+    font-size: 42px;
+    font-weight: 600;
+    color: #222;
+  }
+
+  .sub {
+    font-size: 13px;
+    color: #aaa;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- SVG Heart -->
+  <svg viewBox="-6 -6 44 42">
+  <defs>
+   <filter id="softShadow"
+        x="-100%" y="-100%"
+        width="300%" height="300%">
+  <feDropShadow dx="0" dy="3"
+                stdDeviation="3"
+                flood-color="#ffb6c1"
+                flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <path
+    d="M23.6,0c-3.4,0-6.4,2-7.6,5.1C14.8,2,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4
+       c0,9.5,16,21.2,16,21.2s16-11.7,16-21.2C32,3.8,28.2,0,23.6,0z"
+    fill="#ffffff"
+    stroke="#ffb6c1"
+    stroke-width="1.2"
+    filter="url(#softShadow)"
+  />
+</svg>
+
+  <!-- Text Content -->
+  <div class="content">
+    <div class="title" id="names"></div>
+    <div class="dday" id="result"></div>
+    <div class="sub" id="dateText"></div>
+  </div>
+
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const dateParam = params.get("date");
+  const man = decodeURIComponent(params.get("man") || "");
+  const woman = decodeURIComponent(params.get("woman") || "");
+
+  const names = document.getElementById("names");
+  const result = document.getElementById("result");
+  const dateText = document.getElementById("dateText");
+
+  if (!dateParam) {
+    result.innerText = "날짜 필요";
+  } else {
+    const targetDate = new Date(
+      dateParam.substring(0,4),
+      dateParam.substring(4,6) - 1,
+      dateParam.substring(6,8)
+    );
+
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const diff = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+
+    names.innerText = man && woman ? man + " ♥ " + woman : "";
+    dateText.innerText = targetDate.toLocaleDateString();
+
+    if (diff > 0) {
+      result.innerText = "D-" + diff;
+    } else if (diff === 0) {
+      result.innerText = "D-DAY";
+    } else {
+      result.innerText = "D+" + Math.abs(diff);
+    }
+  }
+</script>
+
+</body>
+</html>
